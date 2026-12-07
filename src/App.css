@@ -157,3 +157,31 @@
 .form-message--success { color: #166534; border: 1px solid #bbf7d0; background: #f0fdf4; }
 .form-message--warning { color: #92400e; border: 1px solid #fde68a; background: #fffbeb; }
 @media (max-width: 560px) { .order-form { padding: 16px; } .order-form__actions { flex-direction: column; } }
+
+
+.site-header__inner { display: flex; align-items: center; justify-content: space-between; gap: 24px; }
+.site-header__brand h1, .site-header__brand p { margin: 0; }
+.site-nav { display: flex; flex-wrap: wrap; gap: 10px; }
+.site-nav__link { padding: 8px 10px; color: #d1d5db; text-decoration: none; border-radius: 8px; }
+.site-nav__link:hover, .site-nav__link:focus-visible { color: #fff; background: rgb(255 255 255 / 10%); }
+.site-nav__link--active { color: #fff; background: rgb(255 255 255 / 16%); }
+.home-page, .cart-page, .not-found-page, .product-page { display: grid; gap: 18px; }
+.page-panel { padding: 26px; border: 1px solid #e5e7eb; border-radius: 14px; background: #fff; }
+.page-panel h2, .page-panel p { margin: 0; }
+.home-page__actions, .product-card__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.button-link, .product-card__link, .back-link { display: inline-flex; align-items: center; justify-content: center; width: fit-content; text-decoration: none; }
+.button-link { padding: 11px 15px; color: #fff; border-radius: 9px; background: #2563eb; font-weight: 650; }
+.button-link--secondary { color: #1f2937; background: #e2e8f0; }
+.product-card__title a { color: inherit; text-decoration: none; }
+.product-card__title a:hover { color: #2563eb; }
+.product-card__link, .back-link { color: #2563eb; font-weight: 650; }
+.product-card__actions { margin-top: 6px; }
+.product-details { display: grid; grid-template-columns: minmax(240px, 420px) 1fr; gap: 26px; padding: 22px; border: 1px solid #e5e7eb; border-radius: 14px; background: #fff; }
+.product-details__image { width: 100%; height: 100%; max-height: 420px; border-radius: 10px; object-fit: cover; }
+.product-details__content { display: grid; align-content: start; gap: 12px; }
+.product-details__content h2, .product-details__content p { margin: 0; }
+@media (max-width: 768px) {
+  .site-header__inner { align-items: flex-start; flex-direction: column; }
+  .product-details { grid-template-columns: 1fr; }
+  .product-details__image { max-height: 300px; }
+}
