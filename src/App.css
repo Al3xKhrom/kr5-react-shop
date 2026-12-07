@@ -110,3 +110,30 @@
   .app-main { padding-block: 24px 40px; }
   .products-grid { gap: 16px; }
 }
+
+
+.catalog-page { display: flex; flex-direction: column; gap: 22px; }
+.catalog-page__header { display: grid; gap: 6px; }
+.catalog-page__header h2, .catalog-page__header p { margin: 0; }
+.catalog-controls {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  padding: 18px;
+  border: 1px solid #e5e7eb;
+  border-radius: 14px;
+  background: #fff;
+}
+.catalog-controls__group { display: grid; gap: 7px; }
+.catalog-controls__group label { font-weight: 650; }
+.catalog-controls__input, .catalog-controls__select {
+  width: 100%; min-width: 0; padding: 11px 12px; color: #1f2937;
+  border: 1px solid #cbd5e1; border-radius: 9px; background: #fff;
+}
+.product-card__button {
+  margin-top: 8px; padding: 11px 14px; color: #fff; font-weight: 650;
+  border: 0; border-radius: 9px; background: #2563eb; cursor: pointer;
+}
+.product-card__button:hover:not(:disabled) { background: #1d4ed8; }
+.product-card__button:disabled { color: #64748b; background: #e2e8f0; cursor: not-allowed; }
+@media (max-width: 768px) { .catalog-controls { grid-template-columns: 1fr; } }
