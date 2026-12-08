@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { Alert, Box, Button, Paper, Stack, Typography } from '@mui/material';
 import FormField from '../components/FormField.jsx';
 import { validateOrderForm } from '../utils/formValidation.js';
 
@@ -19,7 +20,6 @@ function OrderPage() {
       setIsDraftLoaded(true);
       return;
     }
-
     try {
       const parsedDraft = JSON.parse(savedDraft);
       setFormData({ ...initialFormData, ...parsedDraft });
@@ -49,12 +49,10 @@ function OrderPage() {
   function handleSubmit(event) {
     event.preventDefault();
     setIsSubmitted(true);
-
     if (!isFormValid) {
       setFormMessage('Проверьте поля формы.');
       return;
     }
-
     console.table(formData);
     setFormMessage('Заявка подготовлена. Данные выведены в консоль.');
     localStorage.removeItem(ORDER_DRAFT_STORAGE_KEY);
@@ -71,40 +69,27 @@ function OrderPage() {
 
   return (
     <main className="app-main">
-      <section className="order-page">
-        <div className="order-page__header">
-          <h2>Заявка на консультацию</h2>
-          <p>Заполните форму. Данные сохраняются как черновик в браузере.</p>
-        </div>
-
-        <form className="order-form" onSubmit={handleSubmit} noValidate>
-          <FormField label="Имя" name="name" value={formData.name}
-            error={isSubmitted ? errors.name : ''} onChange={handleFieldChange}
-            placeholder="Введите имя" />
-          <FormField label="E-mail" name="email" type="email" value={formData.email}
-            error={isSubmitted ? errors.email : ''} onChange={handleFieldChange}
-            placeholder="example@mail.ru" />
-          <FormField label="Телефон" name="phone" type="tel" value={formData.phone}
-            error={isSubmitted ? errors.phone : ''} onChange={handleFieldChange}
-            placeholder="+7 999 000-00-00" />
-          <FormField label="Комментарий" name="comment" value={formData.comment}
-            error={isSubmitted ? errors.comment : ''} onChange={handleFieldChange}
-            placeholder="Кратко опишите задачу" as="textarea" />
-
-          <div className="order-form__actions">
-            <button className="order-form__submit" type="submit">Отправить заявку</button>
-            <button className="order-form__reset" type="button" onClick={handleResetDraft}>
-              Очистить черновик
-            </button>
-          </div>
-
-          {formMessage && (
-            <p className={`form-message ${isFormValid ? 'form-message--success' : 'form-message--warning'}`} aria-live="polite">
-              {formMessage}
-            </p>
-          )}
-        </form>
-      </section>
+      <Paper component="section" elevation={2} sx={{ p: { xs: 2, sm: 3 }, display: 'grid', gap: 3 }}>
+        <Box>
+          <Typography variant="h5" component="h2" gutterBottom>Заявка на консультацию</Typography>
+          <Typography color="text.secondary">Заполните форму. Данные сохраняются как черновик в браузере.</Typography>
+        </Box>
+        <Box component="form" onSubmit={handleSubmit} noValidate sx={{ display: 'grid', gap: 2 }}>
+          <FormField label="Имя" name="name" value={formData.name} error={isSubmitted ? errors.name : ''}
+            onChange={handleFieldChange} placeholder="Введите имя" />
+          <FormField label="E-mail" name="email" type="email" value={formData.email} error={isSubmitted ? errors.email : ''}
+            onChange={handleFieldChange} placeholder="example@mail.ru" />
+          <FormField label="Телефон" name="phone" type="tel" value={formData.phone} error={isSubmitted ? errors.phone : ''}
+            onChange={handleFieldChange} placeholder="+7 999 000-00-00" />
+          <FormField label="Комментарий" name="comment" value={formData.comment} error={isSubmitted ? errors.comment : ''}
+            onChange={handleFieldChange} placeholder="Кратко опишите задачу" as="textarea" />
+          <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2}>
+            <Button variant="contained" type="submit">Отправить заявку</Button>
+            <Button variant="outlined" type="button" onClick={handleResetDraft}>Очистить черновик</Button>
+          </Stack>
+          {formMessage && <Alert severity={isFormValid ? 'success' : 'warning'}>{formMessage}</Alert>}
+        </Box>
+      </Paper>
     </main>
   );
 }
