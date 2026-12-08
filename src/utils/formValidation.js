@@ -1,27 +1,19 @@
+export const initialFormData = { name: '', email: '', phone: '', topic: '', comment: '', consent: false };
+export function normalizeDraft(value) {
+  const draft = { ...initialFormData };
+  for (const key of ['name', 'email', 'phone', 'topic', 'comment']) if (typeof value?.[key] === 'string') draft[key] = value[key];
+  // Согласие запрашивается заново после перезагрузки.
+  return draft;
+}
 export function validateOrderForm(formData) {
   const errors = {};
-  const name = formData.name.trim();
-  const email = formData.email.trim();
-  const phone = formData.phone.trim();
-  const comment = formData.comment.trim();
-
-  if (name.length < 2) {
-    errors.name = 'Введите имя не короче 2 символов.';
-  }
-
-  const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-  if (!emailPattern.test(email)) {
-    errors.email = 'Введите корректный e-mail.';
-  }
-
-  const phonePattern = /^[0-9+\-()\s]+$/;
-  if (phone.length < 6 || !phonePattern.test(phone)) {
-    errors.phone = 'Введите корректный номер телефона.';
-  }
-
-  if (comment.length > 0 && comment.length < 10) {
-    errors.comment = 'Комментарий должен содержать не менее 10 символов или быть пустым.';
-  }
-
+  const { name, email, phone, topic, comment, consent } = formData;
+  if (name.trim().length < 2 || name.trim().length > 100) errors.name = 'Имя должно содержать от 2 до 100 символов.';
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim()) || email.length > 254) errors.email = 'Введите корректный e-mail.';
+  const digits = phone.replace(/\D/g, '');
+  if (!/^\+?[\d\s()-]+$/.test(phone.trim()) || digits.length < 10 || digits.length > 15) errors.phone = 'Введите номер телефона из 10–15 цифр.';
+  if (!topic.trim()) errors.topic = 'Выберите товар или тему заявки.';
+  if (comment.trim().length > 500) errors.comment = 'Комментарий должен быть не длиннее 500 символов.';
+  if (consent !== true) errors.consent = 'Подтвердите согласие на обработку данных.';
   return errors;
 }

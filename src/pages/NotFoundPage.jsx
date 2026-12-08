@@ -3,9 +3,9 @@ import { Link } from 'react-router-dom';
 
 function NotFoundPage() {
   return (
-    <main className="app-main">
+    <main className="app-main" id="main" tabIndex={-1}>
       <Paper elevation={2} sx={{ p: { xs: 2.5, sm: 4 }, display: 'grid', gap: 2 }}>
-        <Typography variant="h4" component="h2">Страница не найдена</Typography>
+        <Typography variant="h4" component="h1">404 — Страница не найдена</Typography>
         <Typography color="text.secondary">Возможно, адрес был введён неправильно или такой страницы больше не существует.</Typography>
         <Button component={Link} to="/" variant="contained" sx={{ width: 'fit-content' }}>Вернуться на главную</Button>
       </Paper>

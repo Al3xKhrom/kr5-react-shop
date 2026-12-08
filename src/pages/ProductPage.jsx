@@ -1,70 +1,22 @@
-import { useEffect, useState } from 'react';
-import { Alert, Box, Button, Card, CardContent, CardMedia, Chip, CircularProgress, Stack, Typography } from '@mui/material';
+import { Alert, Button, Card, CardContent, CardMedia, Chip, Stack, Typography } from '@mui/material';
 import { Link, useParams } from 'react-router-dom';
-import { getProductById } from '../api/productsApi.js';
-
-const categoryLabels = { audio: 'Аудио', console: 'Игровые консоли', accessory: 'Аксессуары' };
-
-function ProductPage() {
+import { useProducts } from '../hooks/useProducts.js';
+import { productImage } from '../api/productsApi.js';
+import { money, unitPrice } from '../utils/cartUtils.js';
+import { categoryLabels } from '../utils/productUtils.js';
+import LoadState from '../components/LoadState.jsx';
+export default function ProductPage({ shop }) {
   const { productId } = useParams();
-  const [product, setProduct] = useState(null);
-  const [isLoading, setIsLoading] = useState(true);
-  const [error, setError] = useState('');
-  const [reloadKey, setReloadKey] = useState(0);
-
-  useEffect(() => {
-    const controller = new AbortController();
-    async function loadProduct() {
-      try {
-        setIsLoading(true);
-        setError('');
-        setProduct(null);
-        const loadedProduct = await getProductById(productId, { signal: controller.signal });
-        setProduct(loadedProduct);
-      } catch (err) {
-        if (err.name === 'AbortError') return;
-        setError(err.message || 'Не удалось загрузить товар.');
-      } finally {
-        if (!controller.signal.aborted) setIsLoading(false);
-      }
-    }
-    loadProduct();
-    return () => controller.abort();
-  }, [productId, reloadKey]);
-
-  function handleRetry() { setReloadKey((prevKey) => prevKey + 1); }
-
-  if (isLoading) {
-    return <main className="app-main"><Box sx={{ display: 'grid', placeItems: 'center', minHeight: 240 }}><CircularProgress /><Typography sx={{ mt: 2 }}>Загрузка товара...</Typography></Box></main>;
-  }
-  if (error) {
-    return <main className="app-main"><Stack spacing={2}><Alert severity="error">Не удалось загрузить товар: {error}</Alert><Button variant="contained" onClick={handleRetry} sx={{ width: 'fit-content' }}>Попробовать снова</Button></Stack></main>;
-  }
-  if (!product) {
-    return <main className="app-main"><Stack spacing={2}><Typography variant="h5">Товар не найден</Typography><Typography color="text.secondary">Проверьте адрес страницы или вернитесь в каталог.</Typography><Button component={Link} to="/catalog" variant="contained" sx={{ width: 'fit-content' }}>Вернуться в каталог</Button></Stack></main>;
-  }
-
-  return (
-    <main className="app-main">
-      <Stack spacing={2}>
-        <Button component={Link} to="/catalog" variant="text" sx={{ width: 'fit-content' }}>← Назад в каталог</Button>
-        <Card sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: '360px 1fr' } }}>
-          {product.image && <CardMedia component="img" image={product.image} alt={product.title} sx={{ height: { xs: 240, md: '100%' }, objectFit: 'cover' }} />}
-          <CardContent>
-            <Typography variant="h4" component="h2" gutterBottom>{product.title}</Typography>
-            <Typography color="text.secondary" sx={{ mb: 2 }}>{product.description}</Typography>
-            <Stack direction="row" spacing={1} useFlexGap flexWrap="wrap" sx={{ mb: 2 }}>
-              <Chip label={categoryLabels[product.category] || product.category} variant="outlined" />
-              <Chip label={product.isAvailable ? 'В наличии' : 'Нет в наличии'} color={product.isAvailable ? 'success' : 'default'} />
-              <Chip label={`Рейтинг ${product.rating}`} color="secondary" variant="outlined" />
-            </Stack>
-            <Typography variant="h5" component="p" sx={{ mb: 2 }}>{product.price.toLocaleString('ru-RU')} руб.</Typography>
-            <Button component={Link} to="/order" variant="contained">Оставить заявку</Button>
-          </CardContent>
-        </Card>
-      </Stack>
-    </main>
-  );
+  const resource = useProducts(productId);
+  const product = resource.data;
+  return <main className="app-main" id="main" tabIndex={-1}><Stack spacing={2}>
+    <Button component={Link} to="/catalog" sx={{ alignSelf: 'start' }}>← Назад в каталог</Button>
+    {resource.isLoading || resource.error ? <LoadState resource={resource} single /> : !product ? <Alert severity="info">Товар не найден</Alert> : <Card sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: '1fr 1fr' }, gap: 2, p: 2 }}>
+      <CardMedia component="img" image={productImage(product.image)} alt={product.title} sx={{ height: { xs: 260, md: 420 }, objectFit: 'contain', background: '#fff', borderRadius: 1, p: 2 }} />
+      <CardContent><Typography variant="h4" component="h1" gutterBottom>{product.title}</Typography><Typography color="text.secondary" sx={{ mb: 2 }}>{product.description}</Typography>
+      <Stack direction="row" spacing={1} useFlexGap flexWrap="wrap" sx={{ mb: 2 }}><Chip component={Link} clickable to={`/catalog/category/${product.category}`} label={categoryLabels[product.category] || product.category} variant="outlined" /><Chip label={product.isAvailable ? 'В наличии' : 'Нет в наличии'} color={product.isAvailable ? 'success' : 'default'} /><Chip label={`Рейтинг ${product.rating}`} variant="outlined" /></Stack>
+      {product.discountPercent > 0 && <Typography color="text.secondary" sx={{ textDecoration: 'line-through' }}>{money(product.price)}</Typography>}
+      <Typography variant="h5" sx={{ mb: 2 }} color={product.discountPercent ? 'error.main' : 'text.primary'}>{money(unitPrice(product))}</Typography>
+      <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1} useFlexGap flexWrap="wrap"><Button variant="contained" disabled={!product.isAvailable} onClick={() => shop.addToCart(product)}>В корзину</Button><Button variant="outlined" component={Link} to={`/order?product=${encodeURIComponent(product.id)}`}>Оставить заявку</Button><Button variant="outlined" aria-pressed={shop.favorites.includes(product.id)} onClick={() => shop.toggleFavorite(product.id)}>{shop.favorites.includes(product.id) ? 'Убрать из избранного' : 'В избранное'}</Button></Stack></CardContent></Card>}
+  </Stack></main>;
 }
-
-export default ProductPage;

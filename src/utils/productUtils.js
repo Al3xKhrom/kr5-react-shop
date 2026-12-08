@@ -1,3 +1,4 @@
+import { unitPrice } from "./cartUtils.js";
 export function searchProducts(products, query) {
   const normalizedQuery = query.trim().toLocaleLowerCase('ru-RU');
   if (!normalizedQuery) return products;
@@ -16,10 +17,10 @@ export function sortProducts(products, sortType) {
   const productsCopy = [...products];
 
   if (sortType === 'price-asc') {
-    return productsCopy.sort((a, b) => a.price - b.price);
+    return productsCopy.sort((a, b) => unitPrice(a) - unitPrice(b));
   }
   if (sortType === 'price-desc') {
-    return productsCopy.sort((a, b) => b.price - a.price);
+    return productsCopy.sort((a, b) => unitPrice(b) - unitPrice(a));
   }
   if (sortType === 'title-asc') {
     return productsCopy.sort((a, b) => a.title.localeCompare(b.title, 'ru'));
@@ -34,3 +35,5 @@ export function getPreparedProducts(products, query, category, sortType) {
   result = sortProducts(result, sortType);
   return result;
 }
+
+export const categoryLabels = { audio: 'Аудио', console: 'Игровые консоли', accessory: 'Аксессуары' };

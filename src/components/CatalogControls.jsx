@@ -3,7 +3,7 @@ import { Box, FormControl, InputLabel, MenuItem, Select, TextField } from '@mui/
 function CatalogControls({ searchQuery, selectedCategory, sortType, onSearchChange, onCategoryChange, onSortChange }) {
   return (
     <Box component="section" aria-label="Управление каталогом"
-      sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: 'repeat(3, 1fr)' }, gap: 2, mb: 3 }}>
+      sx={{ display: 'grid', gridTemplateColumns: '1fr', gap: 2, mb: 1 }}>
       <TextField label="Поиск товара" type="search" value={searchQuery}
         onChange={(event) => onSearchChange(event.target.value)} placeholder="Введите название товара" fullWidth />
       <FormControl fullWidth>
