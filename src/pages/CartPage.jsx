@@ -1,13 +1,14 @@
+import { Alert, Button, Paper, Typography } from '@mui/material';
 import { Link } from 'react-router-dom';
 
 function CartPage() {
   return (
     <main className="app-main">
-      <section className="cart-page page-panel">
-        <h2>Корзина</h2>
-        <p>На данном этапе корзина является заготовкой. Полноценная логика корзины может быть реализована как самостоятельная доработка КР №5.</p>
-        <Link className="button-link" to="/catalog">Вернуться в каталог</Link>
-      </section>
+      <Paper elevation={2} sx={{ p: { xs: 2.5, sm: 4 }, display: 'grid', gap: 2 }}>
+        <Typography variant="h4" component="h2">Корзина</Typography>
+        <Alert severity="info">На данном этапе корзина является заготовкой. Счётчик добавлений в каталоге демонстрирует работу состояния React.</Alert>
+        <Button component={Link} to="/catalog" variant="contained" sx={{ width: 'fit-content' }}>Вернуться в каталог</Button>
+      </Paper>
     </main>
   );
 }
