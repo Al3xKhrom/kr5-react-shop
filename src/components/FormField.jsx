@@ -1,10 +1,11 @@
 import { TextField } from '@mui/material';
 
-function FormField({ label, name, type = 'text', value, error, onChange, placeholder = '', as = 'input' }) {
+function FormField({ label, name, type = 'text', value, error, onChange, placeholder = '', as = 'input', ...fieldProps }) {
   const fieldId = `order-${name}`;
 
   return (
     <TextField
+      {...fieldProps}
       id={fieldId}
       label={label}
       name={name}
